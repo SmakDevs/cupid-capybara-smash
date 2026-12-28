@@ -1,5 +1,10 @@
 -- Main Menu
-gameState = "menu"
+gameState = "intro"
+-- Intro
+local introTimer = 0
+local currentPanel = 1
+local introDuration = 4
+local panels = {}
 -- Currency
 local totalCoins = 0
 local rewadAdded = false
@@ -34,7 +39,7 @@ function love.load() --------------------------------------------
   realbara = love.graphics.newImage("Sprites/real bara.png")
   capylives = love.graphics.newImage("Sprites/Capycoins.png")
   smallfont = love.graphics.newFont("PressStart2P-Regular.ttf", 20)
-  bigfont = love.graphics.newFont("PressStart2P-Regular.ttf", 56)
+  bigfont = love.graphics.newFont("PressStart2P-Regular.ttf", 50)
   smallfont1 = love.graphics.newFont("PressStart2P-Regular.ttf", 12)
   -- Audios
   smash = love.audio.newSource("sfx/smash.wav", "static")
@@ -45,11 +50,24 @@ function love.load() --------------------------------------------
   backgroundmusic:setLooping(true)
   backgroundmusic:setVolume(0.4)
   backgroundmusic:play()
+  -- Intro
+  Panel1 = love.graphics.newImage("Panels/Panel 1.png")
+  Panel2 = love.graphics.newImage("Panels/Panel 2.png")
+  Panel3 = love.graphics.newImage("Panels/Panel 3.png")
+  Panel4 = love.graphics.newImage("Panels/Panel 4.png")
+  Panel5 = love.graphics.newImage("Panels/Panel 5.png")
+  panels = {
+    Panel1,
+    Panel2,
+    Panel3,
+    Panel4,
+    Panel5
+  }
   -- Capybara Skins
   shopitems = {
     {name = "CAPYBARA",image = capybara,price = 0,purchased = true},
     {name = "CHAD BARA",image = chadbara,price = 10,purchased = false},
-    {name = "SILLY BARA",image = sillybara,price = 25,purchased = false},
+    {name = "SILLY BARA",image = sillybara,price = 20,purchased = false},
     {name = "REAL BARA",image = realbara,price = 30,purchased = false}
   }
 end
@@ -148,9 +166,32 @@ function love.draw() -------------------------------------------
     love.graphics.printf("Press R to Rety",0,400,800,"center")
     love.graphics.printf("Press M to Retrun to Menu",0,470,800,"center")
   end
+  -- Panels Intro
+  if gameState == "intro" then
+    love.graphics.clear(0,0,0)
+    local panel = panels[currentPanel]
+    local scale = math.min(700 / panel:getWidth(), 500 / panel:getHeight())
+    local panelWidth = panel:getWidth() * scale
+    local panelHeight = panel:getHeight() * scale
+    local x = (800 - panelWidth) / 2
+    local y = (600 - panelHeight) / 2
+    love.graphics.draw(panel, x, y, 0, scale, scale)
+  end
 end
 
 function love.update(dt) ----------------------------------------
+  -- Intro
+  if gameState == "intro" then
+    introTimer = introTimer + dt
+    if introTimer >= introDuration then
+      introTimer = 0
+      currentPanel = currentPanel + 1
+      if currentPanel > 5 then
+        gameState = "menu"
+      end
+    end
+    return
+  end
   -- Gameplay
   if gameState ~= "playing" then
     return
@@ -189,6 +230,10 @@ function love.update(dt) ----------------------------------------
 end
 
 function love.keypressed(key)
+  -- Skip Intro
+    if gameState == "intro" and key == "space" then
+      gameState = "menu"
+    end
   -- Retry
   if gameover and key == "r" then
     score = 0
