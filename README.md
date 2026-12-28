@@ -1,8 +1,8 @@
 # Capybara Smash
 
-[![Capybara Smash](https://cupid.hackclub.com/api/games/dt5dzgbaa1/thumbnail.png?v=09b637344db7)](https://cupid.hackclub.com/play/dt5dzgbaa1)
+[![Capybara Smash](https://cupid.hackclub.com/api/games/dt5dzgbaa1/thumbnail.png?v=a7c8b9794f91)](https://cupid.hackclub.com/play/dt5dzgbaa1)
 
-Smash the hole
+Smash the naughty Capybaras
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/dt5dzgbaa1)**
 
