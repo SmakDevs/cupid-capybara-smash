@@ -3,6 +3,9 @@ gameState = "menu"
 -- Currency
 local totalCoins = 0
 local rewadAdded = false
+-- Shop Items
+local shopitems = {}
+local equippedskin = 1
 -- Score & lives
 local score = 0
 local lives = 3
@@ -33,6 +36,22 @@ function love.load() --------------------------------------------
   smallfont = love.graphics.newFont("PressStart2P-Regular.ttf", 20)
   bigfont = love.graphics.newFont("PressStart2P-Regular.ttf", 56)
   smallfont1 = love.graphics.newFont("PressStart2P-Regular.ttf", 12)
+  -- Audios
+  smash = love.audio.newSource("sfx/smash.wav", "static")
+  hurt = love.audio.newSource("sfx/hurt.wav", "static")
+  play = love.audio.newSource("sfx/select.wav", "static")
+  purchase = love.audio.newSource("sfx/purchase.mp3", "static")
+  backgroundmusic = love.audio.newSource("sfx/backgroundmusic.mp3", "stream")
+  backgroundmusic:setLooping(true)
+  backgroundmusic:setVolume(0.4)
+  backgroundmusic:play()
+  -- Capybara Skins
+  shopitems = {
+    {name = "CAPYBARA",image = capybara,price = 0,purchased = true},
+    {name = "CHAD BARA",image = chadbara,price = 10,purchased = false},
+    {name = "SILLY BARA",image = sillybara,price = 25,purchased = false},
+    {name = "REAL BARA",image = realbara,price = 30,purchased = false}
+  }
 end
 
 function love.draw() -------------------------------------------
@@ -47,6 +66,7 @@ function love.draw() -------------------------------------------
     love.graphics.printf("PLAY",0,300,800,"center")
     love.graphics.printf("SHOP",0,400,800,"center")
     love.graphics.setFont(smallfont1)
+    love.graphics.setColor(1,0.85,0)
     love.graphics.printf("COINS:"..totalCoins,0,30,800,"center")
     return
   end
@@ -56,9 +76,38 @@ function love.draw() -------------------------------------------
     love.graphics.setColor(1,0.85,0.4)
     love.graphics.setFont(bigfont)
     love.graphics.printf("SHOP",0,80,800,"center")
+    love.graphics.setColor(1,0.85,0)
+    love.graphics.setFont(smallfont)
+    love.graphics.printf("COINS: "..totalCoins,-300,80,800,"center")
+    local positions = {
+      {x = 220, y = 215},
+      {x = 580, y = 215},
+      {x = 220, y = 375},
+      {x = 580, y = 375}
+    }
+    for i, item in ipairs(shopitems) do
+      local x = positions[i].x
+      local y = positions[i].y
+      love.graphics.setColor(0.2,0.2,0.2)
+      love.graphics.rectangle("fill",x-130,y-65,260,145)
+      love.graphics.setColor(1,1,1)
+      local scale = 80/item.image:getWidth()
+      love.graphics.draw(item.image,x,y-25,0,scale,scale,item.image:getWidth()/2,item.image:getHeight()/2)
+      love.graphics.setFont(smallfont1)
+      love.graphics.printf(item.name,x-130,y+25,260,"center")
+      if equippedskin == i then
+        love.graphics.setColor(0.3,1,0.3)
+        love.graphics.printf("EQUIPPED",x-130,y+50,260,"center")
+      elseif item.purchased then
+        love.graphics.setColor(1,0.85,0.4)
+        love.graphics.printf("EQUIP",x-130,y+50,260,"center")
+      else
+        love.graphics.setColor(1,1,1)
+        love.graphics.printf("BUY: "..item.price,x-130,y+50,260,"center")
+      end
+    end
     love.graphics.setColor(1,1,1)
     love.graphics.setFont(smallfont)
-    love.graphics.printf("COINS: "..totalCoins,0,160,800,"center")
     love.graphics.printf("BACK",0,520,800,"center")
     return
   end
@@ -66,16 +115,17 @@ function love.draw() -------------------------------------------
   love.graphics.draw(background,0,0,0,0.5,0.5)
   -- Capybara
   if capybaraVisible then
-    local scale = 180 / capybara:getWidth()
+    local activeCapybara = shopitems[equippedskin].image
+    local scale = 180/activeCapybara:getWidth()
     love.graphics.draw(
-      capybara,
+      activeCapybara,
       holes[currentHole].x,
       holes[currentHole].y,
       0,
       scale,
       scale,
-      capybara:getWidth()/2,
-      capybara:getHeight()*0.85
+      activeCapybara:getWidth()/2,
+      activeCapybara:getHeight()*0.85
     )
   end
   -- Score & Lives
@@ -123,12 +173,14 @@ function love.update(dt) ----------------------------------------
       capybaraVisible = false
       spawnTimer = 0
       lives = lives - 1
+      hurt:stop()
+      hurt:play()
       -- Game Over
       if lives <= 0 then
         lives = 0
         gameover = true
         if not rewadAdded then
-          totalCoins = totalCoins + math.floor(score/10)
+          totalCoins = totalCoins + math.floor(score/5)
           rewadAdded = true
         end
       end
@@ -146,6 +198,8 @@ function love.keypressed(key)
     spawnTimer = 0
     visibleTimer = 0
     rewadAdded = false
+    play:stop()
+    play:play()
   end
   -- Return to Menu
   if gameState == "playing" and key == "m" then
@@ -153,6 +207,8 @@ function love.keypressed(key)
     capybaraVisible = false
     spawnTimer = 0
     visibleTimer = 0
+    play:stop()
+    play:play()
     return
   end
 end
@@ -162,6 +218,8 @@ function love.mousepressed(x, y, button) -------------------------
   if gameState == "menu" then
     if button == 1 then
       if x >= 300 and x <= 500 and y >= 290 and y <= 350 then
+        play:stop()
+        play:play()
         gameState = "playing"
         gameover = false
         score = 0
@@ -170,6 +228,8 @@ function love.mousepressed(x, y, button) -------------------------
         capybaraVisible = false
         rewadAdded = false
       elseif x >= 300 and x <= 500 and y >= 390 and y <= 450 then
+        play:stop()
+        play:play()
         gameState = "shop"
       end
     end
@@ -179,21 +239,50 @@ function love.mousepressed(x, y, button) -------------------------
   if gameState == "shop" then
     if button == 1 then
       if x >= 300 and x <= 500 and y >= 500 and y <= 560 then
+        play:stop()
+        play:play()
         gameState = "menu"
+        return
+      end
+      local positions = {
+        {x = 220, y = 215},
+        {x = 580, y = 215},
+        {x = 220, y = 375},
+        {x = 580, y = 375}
+      }
+      for i, item in ipairs(shopitems) do
+        local itemX = positions[i].x
+        local itemY = positions[i].y
+        if x >= itemX-130 and x <= itemX+130 and y >= itemY+45 and y <= itemY+80 then
+          if item.purchased then
+            equippedskin = i
+            purchase:stop()
+            purchase:play()
+          elseif totalCoins >= item.price then
+            totalCoins = totalCoins - item.price
+            item.purchased = true
+            equippedskin = i
+            purchase:stop()
+            purchase:play()
+          end
+        end
       end
     end
     return
   end
   -- Capybara Smash
   if gameState == "playing" and button == 1 and capybaraVisible then
-    local scale = 180 / capybara:getWidth()
-    local capyX = holes[currentHole].x - capybara:getWidth()*scale/2
-    local capyY = holes[currentHole].y - capybara:getHeight()*scale*0.85
-    local capyW = capybara:getWidth()*scale
-    local capyH = capybara:getHeight()*scale
+    local activeCapybara = shopitems[equippedskin].image
+    local scale = 180 / activeCapybara:getWidth()
+    local capyX = holes[currentHole].x - activeCapybara:getWidth()*scale/2
+    local capyY = holes[currentHole].y - activeCapybara:getHeight()*scale*0.85
+    local capyW = activeCapybara:getWidth()*scale
+    local capyH = activeCapybara:getHeight()*scale
 
     if x >= capyX and x <= capyX + capyW and y >= capyY and y <= capyY + capyH then
       score = score + 1
+      smash:stop()
+      smash:play()
       capybaraVisible = false
       spawnTimer = 0
     end
