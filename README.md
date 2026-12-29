@@ -1,6 +1,6 @@
 # Capybara Smash
 
-[![Capybara Smash](https://cupid.hackclub.com/api/games/dt5dzgbaa1/thumbnail.png?v=a7c8b9794f91)](https://cupid.hackclub.com/play/dt5dzgbaa1)
+[![Capybara Smash](https://cupid.hackclub.com/api/games/dt5dzgbaa1/thumbnail.png?v=15d7af71e127)](https://cupid.hackclub.com/play/dt5dzgbaa1)
 
 Inspired by Mole Smash!
 Smash the naughty Capybaras
